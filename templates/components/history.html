@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ component.name }} - Price History{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('components.list_components') }}">&larr; Back to Components</a>
+
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+  <h3>{{ component.name }} <span class="text-muted fs-6">({{ component.sku }})</span></h3>
+  <h4>Current: ₹{{ "%.2f"|format(component.current_price) }}</h4>
+</div>
+
+<div class="card p-3">
+  <h5>Price History</h5>
+  {% if component.price_history %}
+  <table class="table table-sm">
+    <thead><tr><th>Date</th><th>Old Price</th><th>New Price</th><th>Change</th><th>Reason</th></tr></thead>
+    <tbody>
+      {% for h in component.price_history %}
+      <tr>
+        <td>{{ h.changed_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>₹{{ "%.2f"|format(h.old_price) }}</td>
+        <td>₹{{ "%.2f"|format(h.new_price) }}</td>
+        <td>
+          {% set diff = h.new_price - h.old_price %}
+          {% if diff > 0 %}
+            <span class="text-danger">+₹{{ "%.2f"|format(diff) }} ▲</span>
+          {% else %}
+            <span class="text-success">-₹{{ "%.2f"|format(-diff) }} ▼</span>
+          {% endif %}
+        </td>
+        <td>{{ h.reason }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted">No price changes recorded for this component yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

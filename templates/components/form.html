@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if component else 'New' }} Component{% endblock %}
+{% block content %}
+
+<h3 class="mb-3">{{ 'Edit Component' if component else 'New Component' }}</h3>
+
+<form method="post" class="card p-4" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" class="form-control" name="name" required value="{{ component.name if component else '' }}">
+  </div>
+
+  {% if not component %}
+  <div class="mb-3">
+    <label class="form-label">SKU</label>
+    <input type="text" class="form-control" name="sku" required placeholder="e.g. WHL-1042">
+  </div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label class="form-label">Category</label>
+    <select class="form-select" name="category" required>
+      {% for cat in ['frame','wheel','brake','gear','seat','handlebar','pedal','chain','tire'] %}
+        <option value="{{ cat }}" {% if component and component.category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Supplier</label>
+    <input type="text" class="form-control" name="supplier" required value="{{ component.supplier if component else '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">{{ 'New Price (₹)' if component else 'Current Price (₹)' }}</label>
+    <input type="number" step="0.01" class="form-control" name="current_price" required
+           value="{{ component.current_price if component else '' }}">
+    {% if component %}
+      <div class="form-text">Current price is ₹{{ "%.2f"|format(component.current_price) }}. Changing this logs a price-history entry automatically.</div>
+    {% endif %}
+  </div>
+
+  {% if component %}
+  <div class="mb-3">
+    <label class="form-label">Reason for price change (optional)</label>
+    <input type="text" class="form-control" name="reason" placeholder="e.g. Supplier rate revision">
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary">{{ 'Save Changes' if component else 'Create Component' }}</button>
+  <a href="{{ url_for('components.list_components') }}" class="btn btn-link">Cancel</a>
+</form>
+
+{% endblock %}

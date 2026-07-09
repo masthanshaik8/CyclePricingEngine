@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Components{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Components</h3>
+  <a href="{{ url_for('components.new_component') }}" class="btn btn-primary">+ New Component</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <input type="text" class="form-control" name="q" placeholder="Search name or SKU" value="{{ filters.q }}">
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="supplier">
+        <option value="">All Suppliers</option>
+        {% for s in suppliers %}
+          <option value="{{ s }}" {% if filters.supplier == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="number" step="0.01" class="form-control" name="min_price" placeholder="Min price" value="{{ filters.min_price or '' }}">
+    </div>
+    <div class="col-md-2">
+      <input type="number" step="0.01" class="form-control" name="max_price" placeholder="Max price" value="{{ filters.max_price or '' }}">
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-outline-secondary w-100" type="submit">Filter</button>
+    </div>
+  </div>
+</form>
+
+<div class="card p-3">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Name</th><th>SKU</th><th>Category</th><th>Supplier</th><th>Current Price</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in components %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td><code>{{ c.sku }}</code></td>
+        <td><span class="badge bg-secondary">{{ c.category }}</span></td>
+        <td>{{ c.supplier }}</td>
+        <td>₹{{ "%.2f"|format(c.current_price) }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('components.component_history', component_id=c.id) }}" class="btn btn-sm btn-outline-secondary">History</a>
+          <a href="{{ url_for('components.edit_component', component_id=c.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{{ url_for('components.delete_component', component_id=c.id) }}" class="d-inline" onsubmit="return confirm('Delete this component? Any bicycle using it will lose it.');">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted">No components match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

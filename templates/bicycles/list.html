@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Bicycle Configurations{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Bicycle Configurations</h3>
+  <a href="{{ url_for('bicycles.new_bicycle') }}" class="btn btn-primary">+ New Bicycle</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input type="text" class="form-control" name="q" placeholder="Search name or model code" value="{{ filters.q }}">
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="number" step="1" class="form-control" name="min_price" placeholder="Min price" value="{{ filters.min_price or '' }}">
+    </div>
+    <div class="col-md-2">
+      <input type="number" step="1" class="form-control" name="max_price" placeholder="Max price" value="{{ filters.max_price or '' }}">
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-outline-secondary w-100" type="submit">Filter</button>
+    </div>
+  </div>
+  <div class="form-text mt-1">Price filter uses the live, calculated price — not a stored value — since component costs change constantly.</div>
+</form>
+
+<div class="card p-3">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Name</th><th>Model Code</th><th>Category</th><th>Computed Price</th><th>Margin</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in results %}
+      <tr>
+        <td>{{ row.bicycle.name }}</td>
+        <td><code>{{ row.bicycle.model_code }}</code></td>
+        <td><span class="badge bg-secondary">{{ row.bicycle.category }}</span></td>
+        <td>₹{{ "%.2f"|format(row.price) }}</td>
+        <td>
+          {% if row.margin < 15 %}
+            <span class="badge badge-low-margin">{{ row.margin }}%</span>
+          {% else %}
+            <span class="badge bg-success">{{ row.margin }}%</span>
+          {% endif %}
+        </td>
+        <td class="text-end">
+          <a href="{{ url_for('bicycles.detail', bicycle_id=row.bicycle.id) }}" class="btn btn-sm btn-outline-primary">View / Configure</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted">No bicycles match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

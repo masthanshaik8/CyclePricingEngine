@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Quotation {{ quotation.quotation_number }}{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('quotations.list_quotations') }}">&larr; Back to Quotations</a>
+
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+  <h3>Quotation <code>{{ quotation.quotation_number }}</code></h3>
+  {% set badge_map = {'Pending':'bg-warning text-dark','Accepted':'bg-success','Rejected':'bg-danger','Expired':'bg-secondary'} %}
+  <span class="badge fs-6 {{ badge_map.get(quotation.status, 'bg-secondary') }}">{{ quotation.status }}</span>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card p-3 mb-3">
+      <h5>Customer</h5>
+      <p class="mb-1"><strong>{{ quotation.customer_name }}</strong></p>
+      <p class="text-muted mb-0">{{ quotation.customer_email or "No email provided" }}</p>
+    </div>
+
+    <div class="card p-3">
+      <h5>Order</h5>
+      <p class="mb-1"><strong>Bicycle:</strong> {{ quotation.bicycle.name }} ({{ quotation.bicycle.model_code }})</p>
+      <p class="mb-1"><strong>Quantity:</strong> {{ quotation.quantity }}</p>
+      <p class="mb-1"><strong>Issued:</strong> {{ quotation.created_at.strftime("%d %b %Y") }}</p>
+      <p class="mb-0"><strong>Valid Until:</strong> {{ quotation.valid_until.strftime("%d %b %Y") }}
+        {% if quotation.is_expired() %}<span class="text-danger">(Expired)</span>{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-3 mb-3">
+      <h5>Frozen Price Breakdown</h5>
+      <p class="text-muted small">These numbers are locked at the moment this quote was generated and will not change even if component prices move later.</p>
+      <div class="d-flex justify-content-between py-1"><span>Parts Cost</span><span>₹{{ "%.2f"|format(quotation.parts_cost_snapshot) }}</span></div>
+      <div class="d-flex justify-content-between py-1"><span>Labor Cost</span><span>₹{{ "%.2f"|format(quotation.labor_cost_snapshot) }}</span></div>
+      <div class="d-flex justify-content-between py-1"><span>Markup</span><span>{{ quotation.markup_percent_snapshot }}%</span></div>
+      <div class="d-flex justify-content-between py-1"><span>Discount Applied</span><span class="text-success">{{ quotation.discount_percent }}%</span></div>
+      <div class="d-flex justify-content-between py-1 border-top"><span>Unit Price</span><span>₹{{ "%.2f"|format(quotation.unit_price_snapshot) }}</span></div>
+      <div class="d-flex justify-content-between py-1"><span>Quantity</span><span>&times; {{ quotation.quantity }}</span></div>
+      <div class="d-flex justify-content-between py-1"><span>Tax ({{ quotation.tax_percent }}%)</span><span>included below</span></div>
+      <div class="price-breakdown-row total d-flex justify-content-between py-2">
+        <span>Grand Total</span><span>₹{{ "%.2f"|format(quotation.total_price) }}</span>
+      </div>
+    </div>
+
+    {% if quotation.status == 'Pending' and not quotation.is_expired() %}
+    <div class="card p-3">
+      <h5>Update Status</h5>
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}" class="d-flex gap-2">
+        <button name="status" value="Accepted" class="btn btn-success">Mark Accepted</button>
+        <button name="status" value="Rejected" class="btn btn-outline-danger">Mark Rejected</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <h5>Component Snapshot (frozen at quote time)</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Component</th><th>Category</th><th>Unit Price</th><th>Qty</th><th>Line Total</th></tr></thead>
+    <tbody>
+      {% for item in quotation.line_items %}
+      <tr>
+        <td>{{ item.component_name }}</td>
+        <td><span class="badge bg-light text-dark">{{ item.component_category }}</span></td>
+        <td>₹{{ "%.2f"|format(item.unit_price_at_time) }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>₹{{ "%.2f"|format(item.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

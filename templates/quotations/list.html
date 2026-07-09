@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Quotations{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Quotations</h3>
+  <a href="{{ url_for('quotations.new_quotation') }}" class="btn btn-primary">+ New Quotation</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <select class="form-select" name="status" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for s in ['Pending','Accepted','Rejected','Expired'] %}
+          <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</form>
+
+<div class="card p-3">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Quote #</th><th>Customer</th><th>Bicycle</th><th>Qty</th><th>Total</th><th>Status</th><th>Valid Until</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for q in quotations %}
+      <tr>
+        <td><code>{{ q.quotation_number }}</code></td>
+        <td>{{ q.customer_name }}</td>
+        <td>{{ q.bicycle.name }}</td>
+        <td>{{ q.quantity }}</td>
+        <td>₹{{ "%.2f"|format(q.total_price) }}</td>
+        <td>
+          {% set badge_map = {'Pending':'bg-warning text-dark','Accepted':'bg-success','Rejected':'bg-danger','Expired':'bg-secondary'} %}
+          <span class="badge {{ badge_map.get(q.status, 'bg-secondary') }}">{{ q.status }}</span>
+        </td>
+        <td class="small text-muted">{{ q.valid_until.strftime("%d %b %Y") }}</td>
+        <td class="text-end"><a href="{{ url_for('quotations.detail', quotation_id=q.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted">No quotations found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

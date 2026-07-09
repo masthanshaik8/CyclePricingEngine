@@ -1,0 +1,32 @@
+body {
+  background-color: #f5f6f8;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.stat-card h2 {
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.stat-card p {
+  color: #6c757d;
+  margin-bottom: 0.25rem;
+}
+
+.price-breakdown-row.total {
+  font-weight: 700;
+  border-top: 2px solid #dee2e6;
+  padding-top: 8px;
+}
+
+.badge-low-margin {
+  background-color: #dc3545;
+}
+
+table.table-hover tbody tr:hover {
+  background-color: #f0f4ff;
+}

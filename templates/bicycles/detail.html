@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ bicycle.name }}{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('bicycles.list_bicycles') }}">&larr; Back to Bicycles</a>
+
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+  <div>
+    <h3 class="mb-0">{{ bicycle.name }} <span class="text-muted fs-6">({{ bicycle.model_code }})</span></h3>
+    <span class="badge bg-secondary">{{ bicycle.category }}</span>
+  </div>
+  <a href="{{ url_for('quotations.new_quotation') }}" class="btn btn-primary">Generate Quotation</a>
+</div>
+
+<div class="row g-3">
+  <!-- Component list for this configuration -->
+  <div class="col-md-7">
+    <div class="card p-3 mb-3">
+      <h5>Components in this Configuration</h5>
+      <table class="table table-sm">
+        <thead><tr><th>Component</th><th>Category</th><th>Unit Price</th><th>Qty</th><th>Line Total</th><th></th></tr></thead>
+        <tbody>
+        {% for row in component_breakdown %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td><span class="badge bg-light text-dark">{{ row.category }}</span></td>
+            <td>₹{{ "%.2f"|format(row.unit_price) }}</td>
+            <td>{{ row.quantity }}</td>
+            <td>₹{{ "%.2f"|format(row.line_total) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-muted text-center">No components attached yet. Add some below.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Add / update a component on this bicycle -->
+    <div class="card p-3">
+      <h5>Add / Update a Component</h5>
+      <form method="post" action="{{ url_for('bicycles.add_component', bicycle_id=bicycle.id) }}" class="row g-2 align-items-end">
+        <div class="col-md-7">
+          <label class="form-label">Component</label>
+          <select class="form-select" name="component_id" required>
+            {% for c in all_components %}
+              <option value="{{ c.id }}">
+                {{ c.name }} ({{ c.category }}) - ₹{{ "%.2f"|format(c.current_price) }}
+                {% if c.id in used_component_ids %} [already attached]{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Quantity</label>
+          <input type="number" min="1" class="form-control" name="quantity" value="1" required>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-outline-primary w-100">Add</button>
+        </div>
+      </form>
+
+      {% if bicycle.components %}
+      <hr>
+      <h6>Remove a component</h6>
+      <div class="d-flex flex-wrap gap-2">
+        {% for bc in bicycle.components %}
+        <form method="post" action="{{ url_for('bicycles.remove_component', bicycle_id=bicycle.id, bc_id=bc.id) }}">
+          <button class="btn btn-sm btn-outline-danger">{{ bc.component.name }} &times;</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Live price breakdown from the pricing engine -->
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h5>Price Breakdown <span class="text-muted small">(1 unit, computed live)</span></h5>
+      <div class="price-breakdown-row d-flex justify-content-between py-1">
+        <span>Parts Cost</span><span>₹{{ "%.2f"|format(breakdown.parts_cost) }}</span>
+      </div>
+      <div class="price-breakdown-row d-flex justify-content-between py-1">
+        <span>Labor Cost</span><span>₹{{ "%.2f"|format(breakdown.labor_cost) }}</span>
+      </div>
+      <div class="price-breakdown-row d-flex justify-content-between py-1 border-top">
+        <span>Base Cost</span><span>₹{{ "%.2f"|format(breakdown.base_cost) }}</span>
+      </div>
+      <div class="price-breakdown-row d-flex justify-content-between py-1">
+        <span>Markup ({{ breakdown.markup_percent }}%)</span>
+        <span>₹{{ "%.2f"|format(breakdown.unit_price_before_discount - breakdown.base_cost) }}</span>
+      </div>
+      <div class="price-breakdown-row d-flex justify-content-between py-1 border-top">
+        <span>Unit Price (before discount)</span><span>₹{{ "%.2f"|format(breakdown.unit_price_before_discount) }}</span>
+      </div>
+      <div class="price-breakdown-row d-flex justify-content-between py-1">
+        <span>Bulk Discount ({{ breakdown.bulk_discount_percent }}%)</span>
+        <span class="text-success">-₹{{ "%.2f"|format(breakdown.unit_price_before_discount - breakdown.unit_price_after_discount) }}</span>
+      </div>
+      <div class="price-breakdown-row total d-flex justify-content-between py-2">
+        <span>Final Unit Price</span><span>₹{{ "%.2f"|format(breakdown.unit_price_after_discount) }}</span>
+      </div>
+
+      <hr>
+      <div class="d-flex justify-content-between">
+        <span>Cost Margin</span>
+        <span class="badge {{ 'badge-low-margin' if breakdown.margin_percent < 15 else 'bg-success' }}">
+          ₹{{ "%.2f"|format(breakdown.margin_amount_per_unit) }} ({{ breakdown.margin_percent }}%)
+        </span>
+      </div>
+      <div class="form-text mt-2">
+        This is the price for 1 unit at 0% manual discount. Bulk discount and tax are applied per-order when a quotation is generated.
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
